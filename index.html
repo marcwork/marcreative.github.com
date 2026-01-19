@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Crypto Card Wallet - 최적의 카드를 찾아보세요</title>
+    <style>
+        /* ==================== CSS RESET & BASE ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            /* Colors */
+            --bg-primary: #0D0F14;
+            --bg-secondary: #141820;
+            --bg-tertiary: #1C2230;
+            --bg-card: rgba(28, 34, 48, 0.8);
+
+            --accent-primary: #10B981;
+            --accent-secondary: #6366F1;
+            --accent-warning: #F59E0B;
+            --accent-danger: #EF4444;
+
+            --text-primary: #F9FAFB;
+            --text-secondary: #9CA3AF;
+            --text-muted: #6B7280;
+
+            --border: rgba(55, 65, 81, 0.5);
+            --glass: rgba(255, 255, 255, 0.05);
+
+            /* Spacing */
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+
+            /* Shadows */
+            --shadow-card: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --shadow-elevated: 0 30px 60px -15px rgba(16, 185, 129, 0.25);
+            --glow-accent: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ==================== ANIMATIONS ==================== */
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 20px 10px rgba(16, 185, 129, 0);
+            }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .slide-up {
+            animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .battle-pulse {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        /* ==================== UTILITY CLASSES ==================== */
+        .glass-effect {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+        }
+
+        .card-shadow {
+            box-shadow: var(--shadow-card);
+        }
+
+        .glow-accent {
+            box-shadow: var(--glow-accent);
+        }
+
+        /* ==================== NAVIGATION ==================== */
+        .nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: var(--spacing-sm) var(--spacing-md) calc(var(--spacing-md) + env(safe-area-inset-bottom));
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .nav-items {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: var(--spacing-sm);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        .nav-item.active {
+            color: var(--accent-primary);
+        }
+
+        .nav-item .icon {
+            font-size: 24px;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-item.active .icon {
+            transform: scale(1.1);
+        }
+
+        /* ==================== MAIN CONTAINER ==================== */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding-bottom: calc(80px + env(safe-area-inset-bottom));
+        }
+
+        .view {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* ==================== HEADER ==================== */
+        .header {
+            padding: calc(var(--spacing-xl) + env(safe-area-inset-top)) var(--spacing-lg) var(--spacing-lg);
+            background: linear-gradient(180deg, var(--bg-secondary) 0%, transparent 100%);
+        }
+
+        .header-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: var(--spacing-xs);
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* ==================== CARD CAROUSEL ==================== */
+        .carousel-section {
+            padding: var(--spacing-lg) 0;
+            overflow: hidden;
+        }
+
+        .carousel-container {
+            position: relative;
+            touch-action: pan-y;
+        }
+
+        .carousel-track {
+            display: flex;
+            gap: var(--spacing-md);
+            padding: 0 var(--spacing-lg);
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .carousel-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .card-item {
+            flex: 0 0 85%;
+            scroll-snap-align: center;
+            cursor: pointer;
+        }
+
+        .crypto-card {
+            aspect-ratio: 1.586 / 1;
+            border-radius: 20px;
+            padding: var(--spacing-lg);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-card);
+        }
+
+        .crypto-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: inherit;
+            opacity: 0.9;
+        }
+
+        .crypto-card:active {
+            transform: scale(0.98);
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: white;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+
+        .card-issuer {
+            font-size: 12px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-network {
+            font-size: 18px;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+
+        .card-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: var(--spacing-sm);
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+        }
+
+        .card-cashback {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .cashback-rate {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .cashback-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .card-badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* ==================== WALLET STACK VIEW ==================== */
+        .wallet-stack {
+            position: relative;
+            height: 60vh;
+            padding: var(--spacing-lg);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .stack-cards {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 200px;
+            transition: height 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .stack-cards.expanded {
+            height: 80vh;
+        }
+
+        .stack-card {
+            position: absolute;
+            width: 100%;
+            aspect-ratio: 1.586 / 1;
+            border-radius: 20px;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            cursor: pointer;
+            box-shadow: var(--shadow-card);
+        }
+
+        .pull-indicator {
+            position: absolute;
+            top: var(--spacing-lg);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 4px;
+            background: var(--text-muted);
+            border-radius: 2px;
+            opacity: 0.5;
+        }
+
+        /* ==================== CALCULATOR ==================== */
+        .calculator-container {
+            padding: var(--spacing-lg);
+        }
+
+        .calc-header {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .calc-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .calc-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .calc-input-group {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .calc-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-sm);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .calc-input {
+            width: 100%;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: var(--spacing-md);
+            color: var(--text-primary);
+            font-size: 18px;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .calc-input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .calc-button {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-primary), #059669);
+            border: none;
+            border-radius: 12px;
+            padding: var(--spacing-md);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .calc-button:active {
+            transform: scale(0.98);
+        }
+
+        .calc-results {
+            margin-top: var(--spacing-lg);
+        }
+
+        .result-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .result-card:active {
+            transform: scale(0.98);
+            background: var(--bg-tertiary);
+        }
+
+        .result-card-info {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .result-rank {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent-primary), #059669);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .result-rank.gold {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+        }
+
+        .result-rank.silver {
+            background: linear-gradient(135deg, #C0C0C0, #808080);
+        }
+
+        .result-rank.bronze {
+            background: linear-gradient(135deg, #CD7F32, #8B4513);
+        }
+
+        .result-details h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .result-details p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .result-reward {
+            text-align: right;
+        }
+
+        .reward-amount {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .reward-token {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* ==================== CARD BATTLE ==================== */
+        .battle-container {
+            padding: var(--spacing-lg);
+            min-height: 100vh;
+        }
+
+        .battle-arena {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+        }
+
+        .battle-slot {
+            aspect-ratio: 0.7;
+            border-radius: 16px;
+            border: 2px dashed var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .battle-slot.filled {
+            border-style: solid;
+            border-color: var(--accent-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .battle-slot .placeholder {
+            color: var(--text-muted);
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .battle-card {
+            width: 100%;
+            height: 100%;
+            border-radius: 14px;
+            padding: var(--spacing-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .battle-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: inherit;
+            opacity: 0.9;
+        }
+
+        .battle-card-content {
+            position: relative;
+            z-index: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: white;
+        }
+
+        .battle-card h4 {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .battle-card .cashback-rate {
+            font-size: 24px;
+        }
+
+        .battle-result {
+            margin-top: var(--spacing-xl);
+            padding: var(--spacing-lg);
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .battle-result.winner {
+            border: 2px solid var(--accent-primary);
+            box-shadow: var(--glow-accent);
+        }
+
+        .battle-result h3 {
+            font-size: 24px;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .battle-result p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .battle-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+        }
+
+        .stat-item {
+            background: var(--bg-tertiary);
+            padding: var(--spacing-md);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .battle-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-lg);
+        }
+
+        .battle-btn {
+            flex: 1;
+            padding: var(--spacing-md);
+            border-radius: 12px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .battle-btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), #059669);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .battle-btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .battle-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ==================== CARD SELECTOR MODAL ==================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: none;
+            align-items: flex-end;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-height: 80vh;
+            background: var(--bg-secondary);
+            border-radius: 24px 24px 0 0;
+            padding: var(--spacing-lg);
+            overflow-y: auto;
+            animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--bg-tertiary);
+            border: none;
+            color: var(--text-primary);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+        }
+
+        .card-grid-item {
+            aspect-ratio: 1.586 / 1;
+            border-radius: 12px;
+            padding: var(--spacing-md);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .card-grid-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: inherit;
+            opacity: 0.9;
+        }
+
+        .card-grid-item:active {
+            transform: scale(0.95);
+        }
+
+        .card-grid-content {
+            position: relative;
+            z-index: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: white;
+        }
+
+        .card-grid-content h4 {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .card-grid-content .cashback-rate {
+            font-size: 20px;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (min-width: 768px) {
+            .card-item {
+                flex: 0 0 45%;
+            }
+
+            .card-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .battle-arena {
+                max-width: 500px;
+                margin: var(--spacing-lg) auto;
+            }
+        }
+
+        /* ==================== LOADING STATE ==================== */
+        .shimmer {
+            background: linear-gradient(
+                90deg,
+                var(--bg-secondary) 0%,
+                var(--bg-tertiary) 50%,
+                var(--bg-secondary) 100%
+            );
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        /* ==================== EMPTY STATE ==================== */
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--text-secondary);
+        }
+
+        .empty-state .icon {
+            font-size: 64px;
+            margin-bottom: var(--spacing-md);
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-items">
+            <button class="nav-item active" data-view="home">
+                <div class="icon">🏠</div>
+                <span>홈</span>
+            </button>
+            <button class="nav-item" data-view="wallet">
+                <div class="icon">💳</div>
+                <span>지갑</span>
+            </button>
+            <button class="nav-item" data-view="calculator">
+                <div class="icon">🧮</div>
+                <span>계산기</span>
+            </button>
+            <button class="nav-item" data-view="battle">
+                <div class="icon">⚔️</div>
+                <span>배틀</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Home View -->
+        <div id="home" class="view active">
+            <header class="header">
+                <h1 class="header-title">Crypto Cards</h1>
+                <p class="header-subtitle">최고의 암호화폐 카드를 찾아보세요</p>
+            </header>
+
+            <section class="carousel-section">
+                <div class="carousel-container">
+                    <div class="carousel-track" id="carouselTrack">
+                        <!-- Cards will be dynamically inserted here -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Wallet View -->
+        <div id="wallet" class="view">
+            <header class="header">
+                <h1 class="header-title">내 지갑</h1>
+                <p class="header-subtitle">카드를 위로 드래그하세요</p>
+            </header>
+
+            <div class="wallet-stack">
+                <div class="stack-cards" id="stackCards">
+                    <div class="pull-indicator"></div>
+                    <!-- Stack cards will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Calculator View -->
+        <div id="calculator" class="view">
+            <header class="header">
+                <h1 class="header-title">리워드 계산기</h1>
+                <p class="header-subtitle">최적의 카드를 찾아보세요</p>
+            </header>
+
+            <div class="calculator-container">
+                <div class="calc-input-group">
+                    <label class="calc-label">월 지출 금액</label>
+                    <input type="number" class="calc-input" id="spendInput" placeholder="1000000" value="1000000">
+                </div>
+
+                <button class="calc-button" id="calculateBtn">
+                    💰 리워드 계산하기
+                </button>
+
+                <div class="calc-results" id="calcResults">
+                    <!-- Results will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Battle View -->
+        <div id="battle" class="view">
+            <header class="header">
+                <h1 class="header-title">카드 배틀</h1>
+                <p class="header-subtitle">두 카드를 선택해 비교하세요</p>
+            </header>
+
+            <div class="battle-container">
+                <div class="battle-arena">
+                    <div class="battle-slot" id="battleSlot1">
+                        <div class="placeholder">
+                            <div style="font-size: 32px; margin-bottom: 8px;">⬅️</div>
+                            <div>왼쪽 카드 선택</div>
+                        </div>
+                    </div>
+                    <div class="battle-slot" id="battleSlot2">
+                        <div class="placeholder">
+                            <div style="font-size: 32px; margin-bottom: 8px;">➡️</div>
+                            <div>오른쪽 카드 선택</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="battle-actions">
+                    <button class="battle-btn battle-btn-secondary" id="resetBattleBtn">
+                        🔄 초기화
+                    </button>
+                    <button class="battle-btn battle-btn-primary" id="compareBattleBtn" disabled>
+                        ⚔️ 비교하기
+                    </button>
+                </div>
+
+                <div id="battleResults">
+                    <!-- Battle results will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Selector Modal -->
+    <div class="modal-overlay" id="cardModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">카드 선택</h2>
+                <button class="modal-close" id="closeModal">✕</button>
+            </div>
+            <div class="card-grid" id="cardGrid">
+                <!-- Cards will be dynamically inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA ====================
+        const cards = [
+            {
+                id: "coinbase",
+                name: "Coinbase Card",
+                issuer: "Coinbase",
+                network: "Visa",
+                cardType: "Debit",
+                cashbackRate: 4,
+                cashbackToken: "USDC",
+                annualFee: 0,
+                fxFeeRate: 0,
+                custody: "Custodial",
+                kycLevel: "Required",
+                stakingRequired: false,
+                atmLimit: { daily: 1000, monthly: null },
+                supportedRegions: ["US"],
+                supportedCurrencies: ["USD"],
+                cardColor: "linear-gradient(135deg, #0052FF, #003DBF)",
+                features: ["Earn crypto without buying", "No hidden fees", "Instant rewards"],
+                websiteUrl: "https://www.coinbase.com/card",
+                tokenPrice: null
+            },
+            {
+                id: "cryptocom",
+                name: "Crypto.com Visa",
+                issuer: "Crypto.com",
+                network: "Visa",
+                cardType: "Debit",
+                cashbackRate: 3,
+                cashbackToken: "CRO",
+                annualFee: 0,
+                fxFeeRate: 0,
+                custody: "Custodial",
+                kycLevel: "Required",
+                stakingRequired: true,
+                stakingDetails: { token: "CRO", minimum: 400, boostedRate: 5 },
+                atmLimit: { daily: 800, monthly: null },
+                supportedRegions: ["US", "EU", "UK", "SG", "AU"],
+                supportedCurrencies: ["USD", "EUR", "GBP", "SGD", "AUD"],
+                cardColor: "linear-gradient(135deg, #103F68, #0A2940)",
+                features: ["Up to 8% cashback", "Airport lounge access", "Spotify rebate"],
+                websiteUrl: "https://crypto.com/cards",
+                tokenPrice: 0.12
+            },
+            {
+                id: "binance",
+                name: "Binance Card",
+                issuer: "Binance",
+                network: "Visa",
+                cardType: "Debit",
+                cashbackRate: 3,
+                cashbackToken: "BNB",
+                annualFee: 0,
+                fxFeeRate: 0.9,
+                custody: "Custodial",
+                kycLevel: "Required",
+                stakingRequired: false,
+                atmLimit: { daily: 290, monthly: null },
+                supportedRegions: ["EU", "UK"],
+                supportedCurrencies: ["EUR", "GBP"],
+                cardColor: "linear-gradient(135deg, #F0B90B, #CC9E0A)",
+                features: ["Up to 8% BNB cashback", "Zero fees on spending"],
+                websiteUrl: "https://www.binance.com/en/cards",
+                tokenPrice: 580
+            },
+            {
+                id: "nexo",
+                name: "Nexo Card",
+                issuer: "Nexo",
+                network: "Mastercard",
+                cardType: "Credit",
+                cashbackRate: 2,
+                cashbackToken: "NEXO",
+                annualFee: 0,
+                fxFeeRate: 0,
+                custody: "Custodial",
+                kycLevel: "Required",
+                stakingRequired: false,
+                atmLimit: { daily: 2000, monthly: null },
+                supportedRegions: ["EU", "UK"],
+                supportedCurrencies: ["EUR", "GBP"],
+                cardColor: "linear-gradient(135deg, #1A1A2E, #0F0F1A)",
+                features: ["Credit line against crypto", "No credit check"],
+                websiteUrl: "https://nexo.com/crypto-card",
+                tokenPrice: 0.95
+            },
+            {
+                id: "bybit",
+                name: "Bybit Card",
+                issuer: "Bybit",
+                network: "Mastercard",
+                cardType: "Debit",
+                cashbackRate: 2,
+                cashbackToken: "USDT",
+                annualFee: 0,
+                fxFeeRate: 0,
+                custody: "Custodial",
+                kycLevel: "Required",
+                stakingRequired: false,
+                atmLimit: { daily: 500, monthly: null },
+                supportedRegions: ["EU", "UK", "BR"],
+                supportedCurrencies: ["EUR", "GBP", "BRL"],
+                cardColor: "linear-gradient(135deg, #2D3748, #1A202C)",
+                features: ["Instant conversion", "No monthly fees"],
+                websiteUrl: "https://www.bybit.com/en/cards",
+                tokenPrice: 1.0
+            },
+            {
+                id: "kast",
+                name: "KAST Card",
+                issuer: "KAST",
+                network: "Visa",
+                cardType: "Debit",
+                cashbackRate: 2.5,
+                cashbackToken: "USDC",
+                annualFee: 0,
+                fxFeeRate: 0,
+                custody: "Non-Custodial",
+                kycLevel: "Light",
+                stakingRequired: false,
+                atmLimit: { daily: 500, monthly: null },
+                supportedRegions: ["Global"],
+                supportedCurrencies: ["USD"],
+                cardColor: "linear-gradient(135deg, #7C3AED, #5B21B6)",
+                features: ["Self-custody", "DeFi rewards"],
+                websiteUrl: "https://www.kast.xyz/",
+                tokenPrice: null
+            },
+            {
+                id: "gemini",
+                name: "Gemini Credit",
+                issuer: "Gemini",
+                network: "Mastercard",
+                cardType: "Credit",
+                cashbackRate: 3,
+                cashbackToken: "BTC",
+                annualFee: 0,
+                fxFeeRate: 0,
+                custody: "Custodial",
+                kycLevel: "Required",
+                stakingRequired: false,
+                atmLimit: { daily: null, monthly: null },
+                supportedRegions: ["US"],
+                supportedCurrencies: ["USD"],
+                cardColor: "linear-gradient(135deg, #6B7280, #4B5563)",
+                features: ["Earn Bitcoin on purchases", "No annual fee"],
+                websiteUrl: "https://www.gemini.com/credit-card",
+                tokenPrice: 42000
+            },
+            {
+                id: "metamask",
+                name: "MetaMask Card",
+                issuer: "ConsenSys",
+                network: "Mastercard",
+                cardType: "Debit",
+                cashbackRate: 1,
+                cashbackToken: "ETH",
+                annualFee: 0,
+                fxFeeRate: 1.5,
+                custody: "Self-Custody",
+                kycLevel: "Required",
+                stakingRequired: false,
+                atmLimit: { daily: 500, monthly: null },
+                supportedRegions: ["EU", "UK"],
+                supportedCurrencies: ["EUR", "GBP"],
+                cardColor: "linear-gradient(135deg, #F6851B, #E2761B)",
+                features: ["True self-custody", "Spend from your wallet"],
+                websiteUrl: "https://metamask.io/card",
+                tokenPrice: 3200
+            },
+            {
+                id: "wirex",
+                name: "Wirex Card",
+                issuer: "Wirex",
+                network: "Visa",
+                cardType: "Debit",
+                cashbackRate: 2,
+                cashbackToken: "WXT",
+                annualFee: 0,
+                fxFeeRate: 0,
+                custody: "Custodial",
+                kycLevel: "Required",
+                stakingRequired: false,
+                atmLimit: { daily: 400, monthly: null },
+                supportedRegions: ["EU", "UK", "APAC"],
+                supportedCurrencies: ["EUR", "GBP", "USD"],
+                cardColor: "linear-gradient(135deg, #00D4AA, #00B894)",
+                features: ["Multi-currency", "150+ countries"],
+                websiteUrl: "https://wirex.com",
+                tokenPrice: 0.002
+            },
+            {
+                id: "etherfi",
+                name: "Ether.fi Card",
+                issuer: "Ether.fi",
+                network: "Visa",
+                cardType: "Debit",
+                cashbackRate: 1.5,
+                cashbackToken: "ETHFI",
+                annualFee: 0,
+                fxFeeRate: 0,
+                custody: "Non-Custodial",
+                kycLevel: "Light",
+                stakingRequired: false,
+                atmLimit: { daily: 1000, monthly: null },
+                supportedRegions: ["US", "EU"],
+                supportedCurrencies: ["USD", "EUR"],
+                cardColor: "linear-gradient(135deg, #8B5CF6, #6D28D9)",
+                features: ["Restaking rewards", "DeFi native"],
+                websiteUrl: "https://ether.fi",
+                tokenPrice: 2.5
+            },
+            {
+                id: "bitpay",
+                name: "BitPay Card",
+                issuer: "BitPay",
+                network: "Mastercard",
+                cardType: "Debit",
+                cashbackRate: 0,
+                cashbackToken: null,
+                annualFee: 0,
+                fxFeeRate: 3,
+                custody: "Custodial",
+                kycLevel: "Required",
+                stakingRequired: false,
+                atmLimit: { daily: 600, monthly: null },
+                supportedRegions: ["US"],
+                supportedCurrencies: ["USD"],
+                cardColor: "linear-gradient(135deg, #1A3B5D, #0F2744)",
+                features: ["Instant crypto to fiat", "Apple Pay support"],
+                websiteUrl: "https://bitpay.com/card",
+                tokenPrice: null
+            },
+            {
+                id: "bitget",
+                name: "Bitget Card",
+                issuer: "Bitget",
+                network: "Mastercard",
+                cardType: "Debit",
+                cashbackRate: 3,
+                cashbackToken: "BGB",
+                annualFee: 0,
+                fxFeeRate: 0,
+                custody: "Custodial",
+                kycLevel: "Required",
+                stakingRequired: false,
+                atmLimit: { daily: 500, monthly: null },
+                supportedRegions: ["EU", "UK"],
+                supportedCurrencies: ["EUR", "GBP"],
+                cardColor: "linear-gradient(135deg, #00D4D4, #00A3A3)",
+                features: ["Instant top-up", "Zero fees"],
+                websiteUrl: "https://www.bitget.com",
+                tokenPrice: 1.2
+            },
+            {
+                id: "gnosis",
+                name: "Gnosis Card",
+                issuer: "Gnosis",
+                network: "Visa",
+                cardType: "Debit",
+                cashbackRate: 1,
+                cashbackToken: "GNO",
+                annualFee: 0,
+                fxFeeRate: 0,
+                custody: "Self-Custody",
+                kycLevel: "Light",
+                stakingRequired: false,
+                atmLimit: { daily: 500, monthly: null },
+                supportedRegions: ["EU"],
+                supportedCurrencies: ["EUR"],
+                cardColor: "linear-gradient(135deg, #04795B, #036347)",
+                features: ["True self-custody", "Safe wallet integration"],
+                websiteUrl: "https://gnosispay.com",
+                tokenPrice: 180
+            },
+            {
+                id: "fold",
+                name: "Fold Card",
+                issuer: "Fold",
+                network: "Visa",
+                cardType: "Debit",
+                cashbackRate: 1,
+                cashbackToken: "BTC",
+                annualFee: 0,
+                fxFeeRate: 0,
+                custody: "Custodial",
+                kycLevel: "Required",
+                stakingRequired: false,
+                atmLimit: { daily: 500, monthly: null },
+                supportedRegions: ["US"],
+                supportedCurrencies: ["USD"],
+                cardColor: "linear-gradient(135deg, #FCD34D, #F59E0B)",
+                features: ["Bitcoin rewards", "Spin to win"],
+                websiteUrl: "https://foldapp.com",
+                tokenPrice: 42000
+            },
+            {
+                id: "venmo",
+                name: "Venmo Credit",
+                issuer: "Venmo",
+                network: "Visa",
+                cardType: "Credit",
+                cashbackRate: 3,
+                cashbackToken: null,
+                annualFee: 0,
+                fxFeeRate: 3,
+                custody: "Custodial",
+                kycLevel: "Required",
+                stakingRequired: false,
+                atmLimit: { daily: null, monthly: null },
+                supportedRegions: ["US"],
+                supportedCurrencies: ["USD"],
+                cardColor: "linear-gradient(135deg, #3D95CE, #2D7AB3)",
+                features: ["Crypto cashback option", "Social payments"],
+                websiteUrl: "https://venmo.com/card",
+                tokenPrice: null
+            }
+        ];
+
+        // ==================== STATE ====================
+        let currentView = 'home';
+        let battleSlot1Card = null;
+        let battleSlot2Card = null;
+        let currentBattleSlot = null;
+
+        // ==================== INIT ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initNavigation();
+            renderCarousel();
+            renderWalletStack();
+            setupCalculator();
+            setupBattle();
+        });
+
+        // ==================== NAVIGATION ====================
+        function initNavigation() {
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const viewName = item.dataset.view;
+                    switchView(viewName);
+
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    item.classList.add('active');
+                });
+            });
+        }
+
+        function switchView(viewName) {
+            const views = document.querySelectorAll('.view');
+            views.forEach(view => view.classList.remove('active'));
+
+            const targetView = document.getElementById(viewName);
+            if (targetView) {
+                targetView.classList.add('active');
+                targetView.classList.add('fade-in');
+                currentView = viewName;
+            }
+        }
+
+        // ==================== CAROUSEL ====================
+        function renderCarousel() {
+            const track = document.getElementById('carouselTrack');
+            track.innerHTML = cards.map(card => createCardHTML(card)).join('');
+
+            // Add click handlers
+            track.querySelectorAll('.card-item').forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    expandCard(cards[index]);
+                });
+            });
+        }
+
+        function createCardHTML(card) {
+            return `
+                <div class="card-item">
+                    <div class="crypto-card card-shadow" style="background: ${card.cardColor}">
+                        <div class="card-content">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-issuer">${card.issuer}</div>
+                                    <div class="card-name">${card.name}</div>
+                                </div>
+                                <div class="card-network">${card.network}</div>
+                            </div>
+                            <div class="card-footer">
+                                <div class="card-cashback">
+                                    <div class="cashback-rate">${card.cashbackRate}%</div>
+                                    <div class="cashback-label">${card.cashbackToken || 'Cashback'}</div>
+                                </div>
+                                <div class="card-badge">${card.cardType}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function expandCard(card) {
+            alert(`${card.name}\n\n` +
+                `캐시백: ${card.cashbackRate}% ${card.cashbackToken || ''}\n` +
+                `연회비: ${card.annualFee === 0 ? '무료' : '$' + card.annualFee}\n` +
+                `환전 수수료: ${card.fxFeeRate}%\n` +
+                `관리 형태: ${card.custody}\n\n` +
+                `특징:\n${card.features.map(f => `• ${f}`).join('\n')}\n\n` +
+                `자세히 보기: ${card.websiteUrl}`
+            );
+        }
+
+        // ==================== WALLET STACK ====================
+        function renderWalletStack() {
+            const stackCards = document.getElementById('stackCards');
+            const indicator = stackCards.querySelector('.pull-indicator');
+
+            stackCards.innerHTML = cards.slice(0, 5).map((card, index) =>
+                createStackCardHTML(card, index)
+            ).join('');
+
+            stackCards.insertAdjacentHTML('afterbegin', '<div class="pull-indicator"></div>');
+
+            // Add drag functionality
+            let startY = 0;
+            let currentY = 0;
+            let isDragging = false;
+
+            stackCards.addEventListener('touchstart', (e) => {
+                startY = e.touches[0].clientY;
+                isDragging = true;
+            });
+
+            stackCards.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                currentY = e.touches[0].clientY;
+                const deltaY = startY - currentY;
+
+                if (deltaY > 50) {
+                    stackCards.classList.add('expanded');
+                } else if (deltaY < -50) {
+                    stackCards.classList.remove('expanded');
+                }
+            });
+
+            stackCards.addEventListener('touchend', () => {
+                isDragging = false;
+            });
+        }
+
+        function createStackCardHTML(card, index) {
+            const offset = index * 20;
+            const scale = 1 - (index * 0.05);
+
+            return `
+                <div class="stack-card" style="
+                    background: ${card.cardColor};
+                    bottom: ${offset}px;
+                    transform: scale(${scale});
+                    z-index: ${5 - index};
+                ">
+                    <div class="card-content">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-issuer">${card.issuer}</div>
+                                <div class="card-name">${card.name}</div>
+                            </div>
+                            <div class="card-network">${card.network}</div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="card-cashback">
+                                <div class="cashback-rate">${card.cashbackRate}%</div>
+                                <div class="cashback-label">${card.cashbackToken || 'Cashback'}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== CALCULATOR ====================
+        function setupCalculator() {
+            const calculateBtn = document.getElementById('calculateBtn');
+            calculateBtn.addEventListener('click', calculateRewards);
+        }
+
+        function calculateRewards() {
+            const spendAmount = parseFloat(document.getElementById('spendInput').value) || 0;
+
+            if (spendAmount <= 0) {
+                alert('지출 금액을 입력해주세요');
+                return;
+            }
+
+            const results = cards.map(card => {
+                const reward = spendAmount * (card.cashbackRate / 100);
+                const feeAdjusted = reward - (spendAmount * (card.fxFeeRate / 100));
+                const annualFeeAdjusted = feeAdjusted - (card.annualFee / 12);
+
+                return {
+                    card,
+                    reward: annualFeeAdjusted,
+                    cashbackToken: card.cashbackToken,
+                    tokenPrice: card.tokenPrice
+                };
+            }).sort((a, b) => b.reward - a.reward);
+
+            renderResults(results);
+        }
+
+        function renderResults(results) {
+            const container = document.getElementById('calcResults');
+            container.innerHTML = results.map((result, index) => {
+                const rankClass = index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : '';
+                const tokenValue = result.tokenPrice ? ` ≈ $${(result.reward / result.tokenPrice).toFixed(2)}` : '';
+
+                return `
+                    <div class="result-card slide-up" style="animation-delay: ${index * 0.05}s">
+                        <div class="result-card-info">
+                            <div class="result-rank ${rankClass}">${index + 1}</div>
+                            <div class="result-details">
+                                <h3>${result.card.name}</h3>
+                                <p>${result.card.cashbackRate}% ${result.card.cashbackToken || 'Cashback'}</p>
+                            </div>
+                        </div>
+                        <div class="result-reward">
+                            <div class="reward-amount">₩${result.reward.toLocaleString()}</div>
+                            <div class="reward-token">${result.cashbackToken || 'Cash'}${tokenValue}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== BATTLE ====================
+        function setupBattle() {
+            const slot1 = document.getElementById('battleSlot1');
+            const slot2 = document.getElementById('battleSlot2');
+            const compareBtn = document.getElementById('compareBattleBtn');
+            const resetBtn = document.getElementById('resetBattleBtn');
+            const modal = document.getElementById('cardModal');
+            const closeModal = document.getElementById('closeModal');
+
+            slot1.addEventListener('click', () => openCardSelector(1));
+            slot2.addEventListener('click', () => openCardSelector(2));
+            compareBtn.addEventListener('click', compareBattle);
+            resetBtn.addEventListener('click', resetBattle);
+            closeModal.addEventListener('click', () => modal.classList.remove('active'));
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.remove('active');
+            });
+        }
+
+        function openCardSelector(slot) {
+            currentBattleSlot = slot;
+            const modal = document.getElementById('cardModal');
+            const grid = document.getElementById('cardGrid');
+
+            grid.innerHTML = cards.map(card => `
+                <div class="card-grid-item" style="background: ${card.cardColor}" data-card-id="${card.id}">
+                    <div class="card-grid-content">
+                        <div>
+                            <h4>${card.name}</h4>
+                        </div>
+                        <div class="card-cashback">
+                            <div class="cashback-rate">${card.cashbackRate}%</div>
+                            <div class="cashback-label">${card.cashbackToken || 'Cash'}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            grid.querySelectorAll('.card-grid-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const cardId = item.dataset.cardId;
+                    selectBattleCard(cardId);
+                    modal.classList.remove('active');
+                });
+            });
+
+            modal.classList.add('active');
+        }
+
+        function selectBattleCard(cardId) {
+            const card = cards.find(c => c.id === cardId);
+            const slotElement = document.getElementById(`battleSlot${currentBattleSlot}`);
+
+            if (currentBattleSlot === 1) {
+                battleSlot1Card = card;
+            } else {
+                battleSlot2Card = card;
+            }
+
+            slotElement.innerHTML = `
+                <div class="battle-card" style="background: ${card.cardColor}">
+                    <div class="battle-card-content">
+                        <div>
+                            <h4>${card.name}</h4>
+                        </div>
+                        <div class="card-cashback">
+                            <div class="cashback-rate">${card.cashbackRate}%</div>
+                            <div class="cashback-label">${card.cashbackToken || 'Cash'}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            slotElement.classList.add('filled');
+
+            // Enable compare button if both slots filled
+            if (battleSlot1Card && battleSlot2Card) {
+                document.getElementById('compareBattleBtn').disabled = false;
+            }
+        }
+
+        function compareBattle() {
+            if (!battleSlot1Card || !battleSlot2Card) return;
+
+            const spend = 1000000; // Default comparison amount
+            const card1Reward = spend * (battleSlot1Card.cashbackRate / 100);
+            const card2Reward = spend * (battleSlot2Card.cashbackRate / 100);
+
+            const winner = card1Reward > card2Reward ? battleSlot1Card : battleSlot2Card;
+            const loser = card1Reward > card2Reward ? battleSlot2Card : battleSlot1Card;
+            const winnerReward = Math.max(card1Reward, card2Reward);
+            const loserReward = Math.min(card1Reward, card2Reward);
+            const difference = winnerReward - loserReward;
+
+            const resultsContainer = document.getElementById('battleResults');
+            resultsContainer.innerHTML = `
+                <div class="battle-result winner battle-pulse slide-up">
+                    <h3>🏆 ${winner.name} 승리!</h3>
+                    <p>월 100만원 지출 시 ${difference.toLocaleString()}원 더 많은 리워드</p>
+
+                    <div class="battle-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">${winner.cashbackRate}%</div>
+                            <div class="stat-label">${winner.name}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="color: var(--text-secondary)">${loser.cashbackRate}%</div>
+                            <div class="stat-label">${loser.name}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function resetBattle() {
+            battleSlot1Card = null;
+            battleSlot2Card = null;
+
+            const slot1 = document.getElementById('battleSlot1');
+            const slot2 = document.getElementById('battleSlot2');
+
+            slot1.innerHTML = `
+                <div class="placeholder">
+                    <div style="font-size: 32px; margin-bottom: 8px;">⬅️</div>
+                    <div>왼쪽 카드 선택</div>
+                </div>
+            `;
+            slot2.innerHTML = `
+                <div class="placeholder">
+                    <div style="font-size: 32px; margin-bottom: 8px;">➡️</div>
+                    <div>오른쪽 카드 선택</div>
+                </div>
+            `;
+
+            slot1.classList.remove('filled');
+            slot2.classList.remove('filled');
+
+            document.getElementById('compareBattleBtn').disabled = true;
+            document.getElementById('battleResults').innerHTML = '';
+        }
+
+        // ==================== TOUCH GESTURES ====================
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                // Swipe detected - could add view switching here
+            }
+        }
+    </script>
+</body>
+</html>
